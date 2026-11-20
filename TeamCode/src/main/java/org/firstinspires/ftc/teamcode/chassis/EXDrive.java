@@ -51,8 +51,9 @@ public class EXDrive extends LinearOpMode {
             backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-
+            launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                    new PIDFCoefficients(40, 0, 0, 12.5));
             waitForStart();
             runtime.reset();
         }
@@ -69,10 +70,6 @@ public class EXDrive extends LinearOpMode {
             }
             //opprator code, everything to run operations
             {
-                launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-                launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                        new PIDFCoefficients(40, 0, 0, 12.5));
-
                 if (gamepad1.dpad_up){
                     LAUNCHER_TARGET_VELOCITY = LAUNCHER_TARGET_VELOCITY +50;
                     LAUNCHER_MIN_VELOCITY = LAUNCHER_MIN_VELOCITY +50;
@@ -91,10 +88,6 @@ public class EXDrive extends LinearOpMode {
                     launcher.setPower(0);
                 }
 
-                /*double agro = gamepad1.left_bumper;
-                aggrovatorOne.setPower(-agro);
-                aggrovatorTwo.setPower(-agro);*/
-
                 if (gamepad1.left_bumper){
                     aggrovatorOne.setPower(-1);
                     aggrovatorTwo.setPower(-1);
@@ -102,10 +95,6 @@ public class EXDrive extends LinearOpMode {
                     aggrovatorOne.setPower(0);
                     aggrovatorTwo.setPower(0);
                 }
-
-
-
-
                 double intake = gamepad1.right_trigger;
                 double outake = gamepad1.left_trigger;
                 leftIntakeServo.setPower(-intake + outake);

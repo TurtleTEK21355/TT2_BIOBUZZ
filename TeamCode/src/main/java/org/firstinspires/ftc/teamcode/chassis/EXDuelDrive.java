@@ -47,8 +47,9 @@ public class EXDuelDrive extends LinearOpMode {
             backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-
+            launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                    new PIDFCoefficients(40, 0, 0, 12.5));
             waitForStart();
             runtime.reset();
         }
@@ -65,10 +66,6 @@ public class EXDuelDrive extends LinearOpMode {
             }
             //opprator code, everything to run operations
             {
-                launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-                launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                        new PIDFCoefficients(40, 0, 0, 12.5));
-
                 if (gamepad2.dpad_up){
                     LAUNCHER_TARGET_VELOCITY = LAUNCHER_TARGET_VELOCITY +50;
                     LAUNCHER_MIN_VELOCITY = LAUNCHER_MIN_VELOCITY +50;
@@ -94,10 +91,6 @@ public class EXDuelDrive extends LinearOpMode {
                     aggrovatorOne.setPower(0);
                     aggrovatorTwo.setPower(0);
                 }
-
-
-
-
                 double intake = gamepad1.right_trigger;
                 double intaketwo = gamepad2.right_trigger;
                 double outake = gamepad1.left_trigger;
