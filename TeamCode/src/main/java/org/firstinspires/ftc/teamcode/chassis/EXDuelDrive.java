@@ -21,8 +21,10 @@ public class EXDuelDrive extends LinearOpMode {
     private CRServo aggrovatorTwo = null;
     private Servo ramp = null;
     private ElapsedTime runtime = new ElapsedTime();
-    public int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
-    public int LAUNCHER_MIN_VELOCITY = 1200; //2571 RPM
+    public int LAUNCHER_TARGET_VELOCITY = 1350; //2678 RPM
+    public int LAUNCHER_MIN_VELOCITY = 1320; //2571 RPM
+    boolean lastDpadUp = false;
+    boolean lastDpadDown = false;
     @Override
     public void runOpMode() {
         {
@@ -66,20 +68,22 @@ public class EXDuelDrive extends LinearOpMode {
             }
             //opprator code, everything to run operations
             {
-                if (gamepad2.dpad_up){
+                if (gamepad2.dpad_up &&! lastDpadUp){
                     LAUNCHER_TARGET_VELOCITY = LAUNCHER_TARGET_VELOCITY +50;
                     LAUNCHER_MIN_VELOCITY = LAUNCHER_MIN_VELOCITY +50;
                 }
-                if (gamepad2.dpad_down){
+                lastDpadUp = gamepad2.dpad_up;
+                if (gamepad2.dpad_down &&! lastDpadDown){
                     LAUNCHER_TARGET_VELOCITY = LAUNCHER_TARGET_VELOCITY -50;
                     LAUNCHER_MIN_VELOCITY = LAUNCHER_MIN_VELOCITY -50;
                 }
+                lastDpadDown = gamepad2.dpad_down;
 
                 boolean fire = gamepad2.right_bumper;
-                if (fire && gamepad2.a) {
-                    launcher.setPower(LAUNCHER_TARGET_VELOCITY);
-                } else if (fire) {
-                    launcher.setPower(LAUNCHER_MIN_VELOCITY);
+                if (fire) {
+                    launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+                } else if (gamepad2.a) {
+                    launcher.setPower(-.1);
                 }else {
                     launcher.setPower(0);
                 }
@@ -87,6 +91,9 @@ public class EXDuelDrive extends LinearOpMode {
                 if (gamepad2.left_bumper){
                     aggrovatorOne.setPower(-1);
                     aggrovatorTwo.setPower(-1);
+                } else if (gamepad2.b) {
+                    aggrovatorOne.setPower(1);
+                    aggrovatorTwo.setPower(1);
                 } else {
                     aggrovatorOne.setPower(0);
                     aggrovatorTwo.setPower(0);
@@ -112,9 +119,10 @@ public class EXDuelDrive extends LinearOpMode {
                 telemetry.addData("launcher ticks", launcher.getCurrentPosition());
                 telemetry.addData("launcher velocity", launcher.getVelocity());
                 telemetry.addData("launcher power", launcher.getPower());
-                telemetry.addData("Motors", "left (%.2f), right (%.2f)", frontLeftMotor, frontRightMotor);
+                telemetry.addData("Motors", "left (%.2f), right (%.2f)", frontLeftMotor.getPower(), frontRightMotor.getPower());
                 telemetry.addData("Triggers", "left (%.2f, right (%.2f)", gamepad1.left_trigger, gamepad1.right_trigger);
                 telemetry.addData("Status", "Run Time: " + runtime.toString());
+                telemetry.update();
             }
         }
     }

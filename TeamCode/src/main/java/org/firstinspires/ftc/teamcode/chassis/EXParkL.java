@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.chassis;
-
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -21,7 +20,7 @@ public class EXParkL extends LinearOpMode{
                 HR.moving(0, 0, 0, 0);
                 x++;
             } else if (x==2) {
-                HR.moving(0, .25, 0, 2);
+                HR.moving(0, .25, 0, 1.5);
                 x++;
             } else if (x==3){
                 HR.moving(0, 0, 0, 0);

@@ -17,9 +17,9 @@ public class EXHardware_robot {
     private CRServo crServoThree = null;
     private CRServo crServoFour = null;
     private ElapsedTime runtime = new ElapsedTime();
-    public int LAUNCHER_TARGET_VELOCITY =1500;
+    public int LAUNCHER_TARGET_VELOCITY =1350;
     /*1250; //2678 RPM*/
-    public int LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY - 1200; //2571 RPM
+    public int LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY - 1320; //2571 RPM
     public EXHardware_robot(HardwareMap hardwareMap){
         {
             frontLeftMotor = hardwareMap.get(DcMotor.class, "left_front_drive");
