@@ -88,9 +88,9 @@ public class EXDrive extends LinearOpMode {
                 if (fire) {
                     launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
                 } else if (gamepad1.a) {
-                    launcher.setPower(-.1);
+                    launcher.setPower(-.3);
                 }else {
-                    launcher.setPower(0);
+                    launcher.setPower(.4);
                 }
 
                 if (gamepad1.left_bumper){

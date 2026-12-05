@@ -83,9 +83,9 @@ public class EXDuelDrive extends LinearOpMode {
                 if (fire) {
                     launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
                 } else if (gamepad2.a) {
-                    launcher.setPower(-.1);
+                    launcher.setPower(-.3);
                 }else {
-                    launcher.setPower(0);
+                    launcher.setPower(.4);
                 }
 
                 if (gamepad2.left_bumper){
