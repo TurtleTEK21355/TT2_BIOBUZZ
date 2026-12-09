@@ -11,34 +11,14 @@ public class EXShoot extends LinearOpMode{
     int x = 0;
     private ElapsedTime runtime = new ElapsedTime();
     public void runOpMode(){
-        HRT = new EXHardware_robot(hardwareMap);
+        HRT = new EXHardware_robot(this);
         waitForStart();
         runtime.reset();
-        while (opModeIsActive()){
-            if (x==0){
-                HRT.moving(.25, 0, 0, .5);
-                x++;
-            } else if (x==1) {
-                HRT.moving(0, 0, 0, 0);
-                x++;
-            } else if (x==2) {
-                HRT.moving(0, -.25, 0, 4);
-                x++;
-            } else if (x==3){
-                HRT.moving(0, 0, 0, 0);
-                x++;
-            }
-
-
-
-
-
-
-
-            else {
-                HRT.moving(0, 0, 0, 0);
-                x++;
-            }
+        {
+                HRT.autoMoving(.25, 0, 0, .5);
+                HRT.autoMoving(0, 0, 0, 0);
+                HRT.autoMoving(0, -.25, 0, 4);
+                HRT.autoMoving(0, 0, 0, 0);
         }
     }
 }

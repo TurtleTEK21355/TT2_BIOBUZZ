@@ -9,34 +9,14 @@ public class EXParkL extends LinearOpMode{
     int x = 0;
     private ElapsedTime runtime = new ElapsedTime();
     public void runOpMode(){
-        HR = new EXHardware_robot(hardwareMap);
+        HR = new EXHardware_robot(this);
         waitForStart();
         runtime.reset();
-        while (opModeIsActive()){
-            if (x==0){
-                HR.moving(.25, 0, 0, .5);
-                x++;
-            } else if (x==1) {
-                HR.moving(0, 0, 0, 0);
-                x++;
-            } else if (x==2) {
-                HR.moving(0, .25, 0, 1.5);
-                x++;
-            } else if (x==3){
-                HR.moving(0, 0, 0, 0);
-                x++;
-            }
-
-
-
-
-
-
-
-            else {
-                HR.moving(0, 0, 0, 0);
-                x++;
-            }
+        {
+                HR.autoMoving(.25, 0, 0, .5);
+                HR.autoMoving(0, 0, 0, 0);
+                HR.autoMoving(0, .25, 0, 1.5);
+                HR.autoMoving(0, 0, 0, 0);
         }
     }
 }
