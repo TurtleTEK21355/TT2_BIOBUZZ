@@ -1,12 +1,19 @@
 package org.firstinspires.ftc.teamcode.chassis;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
 public class EXHardware_robot {
     public DcMotor frontLeftMotor = null;
@@ -17,16 +24,18 @@ public class EXHardware_robot {
     public DcMotorEx launcher = null;
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
-    private CRServo aggrovatorOne = null;
-    private CRServo aggrovatorTwo = null;
+    private CRServo aggrovatorLeft = null;
+    private CRServo aggrovatorRight = null;
     private Servo ramp = null;
     private ElapsedTime runtime = new ElapsedTime();
     public int LAUNCHER_TARGET_VELOCITY =1350;
-    /*1250; //2678 RPM*/
-    public int LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY - 1320; //2571 RPM
+    public int LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY - 1320;
     private boolean lastDpadUp = false;
     private boolean lastDpadDown = false;
     private LinearOpMode opMode = null;
+    IMU imu;
+    RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
+    RevHubOrientationOnRobot.UsbFacingDirection  usbDirection  = RevHubOrientationOnRobot.UsbFacingDirection.UP;
     public EXHardware_robot(LinearOpMode opMode){
         this.opMode = opMode;
         HardwareMap hardwareMap = opMode.hardwareMap;
@@ -39,8 +48,10 @@ public class EXHardware_robot {
             launcher = hardwareMap.get(DcMotorEx.class, "launcher");
             leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
             rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
-            aggrovatorOne = hardwareMap.get(CRServo.class, "windmillServo");
-            aggrovatorTwo = hardwareMap.get(CRServo.class, "windmillServotwo");
+            aggrovatorLeft = hardwareMap.get(CRServo.class, "windmillServo");
+            aggrovatorRight = hardwareMap.get(CRServo.class, "windmillServotwo");
+            imu = hardwareMap.get(IMU.class, "imu");
+
             frontLeftMotor.setDirection(DcMotor.Direction.FORWARD);
             backLeftMotor.setDirection(DcMotor.Direction.FORWARD);
             frontRightMotor.setDirection(DcMotor.Direction.REVERSE);
@@ -54,26 +65,68 @@ public class EXHardware_robot {
             launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                     new PIDFCoefficients(40, 0, 0, 12.5));
+
+            RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
+            imu.initialize(new IMU.Parameters(orientationOnRobot));
         }
     }
-    public void autoMoving(double drive, double strafe, double turn, double duration){
+    public void autoMoving(double drive, double strafe, double duration){
         double basic_duration = duration;
         if(duration <= 0){basic_duration =.05;}
         runtime.reset();
         while (runtime.seconds()<basic_duration && opMode.opModeIsActive()){
-            driveTrain(-drive, strafe, turn);
+            driveTrain(-drive, strafe,0);
         }
     }
 
-    public void autoIntake (double intake){
-        leftIntakeServo.setPower(-intake);
-        rightIntakeServo.setPower(intake);
-        this.intake.setPower(intake);
+    public void autoMoving2(double drive, double strafe, double duration){
+        if(duration <= 0){
+            return;
+        }
+
+        runtime.reset();
+
+        while (runtime.seconds()<duration && opMode.opModeIsActive()){
+            driveTrain(-drive, strafe,0);
+        }
+
+        driveTrain(0, 0, 0);
     }
 
-    public void autoAgro (double agro){
-        aggrovatorOne.setPower(-agro);
-        aggrovatorTwo.setPower(-agro);
+    public void autoTurning(double turnSpeed, double angle){
+        if(angle <= -180){
+            return;
+        }
+        if(angle >= 180){
+            return;
+        }
+
+        while (getYaw()<angle && opMode.opModeIsActive()){
+            driveTrain(-0,0,turnSpeed);
+        }
+
+        driveTrain(0, 0, 0);
+    }
+
+    public void autoIntake (double intake, double duration){
+        double basic_duration = duration;
+        if(duration <= 0){basic_duration =.05;}
+        runtime.reset();
+        while (runtime.seconds()<basic_duration && opMode.opModeIsActive()) {
+            leftIntakeServo.setPower(-intake);
+            rightIntakeServo.setPower(intake);
+            this.intake.setPower(intake);
+        }
+    }
+
+    public void autoAgro (double agro, double duration){
+        double basic_duration = duration;
+        if(duration <= 0){basic_duration =.05;}
+        runtime.reset();
+        while (runtime.seconds()<basic_duration && opMode.opModeIsActive()) {
+        aggrovatorLeft.setPower(-agro);
+        aggrovatorRight.setPower(-agro);
+        }
     }
 
     public void autoLauncher (boolean throttle ,boolean fire, int power, double duration){
@@ -91,6 +144,35 @@ public class EXHardware_robot {
                 launcher.setPower(0);
             }
         }
+    }
+
+    public void autoLaunch (double duration ){
+        LAUNCHER_TARGET_VELOCITY = 1350;
+        LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY -50;
+        double basic_duration = duration;
+        if(duration <= 0){basic_duration =.05;}
+        runtime.reset();
+        while (runtime.seconds()<basic_duration) {
+            launcher.setPower(LAUNCHER_TARGET_VELOCITY);
+            aggrovatorLeft.setPower(-1);
+            aggrovatorRight.setPower(-1);
+        }
+    }
+
+    public double getYaw (){
+        YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
+        return orientation.getYaw(AngleUnit.DEGREES);
+    }
+    public void telemary (){
+        opMode.telemetry.addData("Status", "Initialized");
+        opMode.telemetry.addData("launcher ticks", launcher.getCurrentPosition());
+        opMode.telemetry.addData("launcher velocity", launcher.getVelocity());
+        opMode.telemetry.addData("launcher power", launcher.getPower());
+        opMode.telemetry.addData("Motors", "left (%.2f), right (%.2f)", frontLeftMotor.getPower(), frontRightMotor.getPower());
+        opMode.telemetry.addData("Status", "Run Time: " + runtime.toString());
+        opMode.telemetry.addData("Hub orientation", "Logo=%s   USB=%s\n ", logoDirection, usbDirection);
+        opMode.telemetry.addData("Yaw (Z)", "%.2f Deg. (Heading)", getYaw());
+        opMode.telemetry.update();
     }
 
     /**
@@ -112,7 +194,7 @@ public class EXHardware_robot {
         } else if (back) {
             launcher.setPower(-0.3);
         }else {
-            launcher.setPower(0.4);
+            launcher.setPower(0.3);
         }
     }
 
@@ -140,14 +222,14 @@ public class EXHardware_robot {
     //Aggregators
     public void agro(boolean in, boolean out){
         if (in){
-            aggrovatorOne.setPower(-1);
-            aggrovatorTwo.setPower(-1);
+            aggrovatorLeft.setPower(-1);
+            aggrovatorRight.setPower(1);
         } else if (out) {
-            aggrovatorOne.setPower(1);
-            aggrovatorTwo.setPower(1);
+            aggrovatorLeft.setPower(1);
+            aggrovatorRight.setPower(-1);
         } else {
-            aggrovatorOne.setPower(0);
-            aggrovatorTwo.setPower(0);
+            aggrovatorLeft.setPower(0);
+            aggrovatorRight.setPower(0);
         }
     }
 

@@ -10,29 +10,21 @@ public class EXDuelDrive extends LinearOpMode {
     EXHardware_robot X7 = null;
 
     @Override
-    public void runOpMode() {
+    public void runOpMode()
+    {
+        X7 = new EXHardware_robot(this);
         waitForStart();
         runtime.reset();
-        while (opModeIsActive())
+        while (opModeIsActive()){
             //drive code, everything to drive the robot
             X7.driveTrain(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
 
-        //opprator code, everything to run operations
-        X7.velocityUpDate(gamepad2.dpad_up, gamepad2.dpad_down);
-        X7.launcherA(gamepad2.right_bumper, gamepad2.a);
-        X7.agro(gamepad2.left_bumper, gamepad2.b);
-        X7.intake(gamepad2.right_trigger, gamepad2.left_trigger);
-
-        //telemetries
-        {
-            telemetry.addData("Status", "Initialized");
-            telemetry.addData("launcher ticks", X7.launcher.getCurrentPosition());
-            telemetry.addData("launcher velocity", X7.launcher.getVelocity());
-            telemetry.addData("launcher power", X7.launcher.getPower());
-            telemetry.addData("Motors", "left (%.2f), right (%.2f)", X7.frontLeftMotor.getPower(), X7.frontRightMotor.getPower());
-            telemetry.addData("Triggers", "left (%.2f, right (%.2f)", gamepad1.left_trigger, gamepad1.right_trigger);
-            telemetry.addData("Status", "Run Time: " + runtime.toString());
-            telemetry.update();
-        }
+            //opprator code, everything to run operations
+            X7.velocityUpDate(gamepad2.dpad_up, gamepad2.dpad_down);
+            X7.launcherA(gamepad2.right_bumper, gamepad2.a);
+            X7.agro(gamepad2.left_bumper, gamepad2.b);
+            X7.intake(gamepad2.right_trigger, gamepad2.left_trigger);
+            X7.telemary();
+    }
     }
 }

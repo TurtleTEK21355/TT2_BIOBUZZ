@@ -8,6 +8,7 @@ public class EXDrive extends LinearOpMode {
     EXHardware_robot X7 = null;
     @Override
     public void runOpMode() {
+        X7 = new EXHardware_robot(this);
         waitForStart();
         runtime.reset();
         while (opModeIsActive()) {
@@ -19,18 +20,7 @@ public class EXDrive extends LinearOpMode {
             X7.launcherA(gamepad1.right_bumper,gamepad1.a);
             X7.agro(gamepad1.left_bumper, gamepad1.b);
             X7.intake(gamepad1.right_trigger, gamepad1.left_trigger);
-
-            //telemetries
-            {
-                telemetry.addData("Status", "Initialized");
-                telemetry.addData("launcher ticks", X7.launcher.getCurrentPosition());
-                telemetry.addData("launcher velocity", X7.launcher.getVelocity());
-                telemetry.addData("launcher power", X7.launcher.getPower());
-                telemetry.addData("Motors", "left (%.2f), right (%.2f)", X7.frontLeftMotor.getPower(), X7.frontRightMotor.getPower());
-                telemetry.addData("Triggers", "left (%.2f, right (%.2f)", gamepad1.left_trigger, gamepad1.right_trigger);
-                telemetry.addData("Status", "Run Time: " + runtime.toString());
-                telemetry.update();
-            }
+            X7.telemary();
         }
     }
 }

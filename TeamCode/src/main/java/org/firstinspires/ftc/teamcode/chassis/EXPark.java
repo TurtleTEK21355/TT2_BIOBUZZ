@@ -15,10 +15,10 @@ public class EXPark extends LinearOpMode{
         waitForStart();
         runtime.reset();
         {
-            HR.autoMoving(.25, 0, 0, .5);
-            HR.autoMoving(0, 0, 0, 0);
-            HR.autoMoving(0, -.25, 0, 4);
-            HR.autoMoving(0, 0, 0, 0);
+            HR.autoMoving(.25, 0, .5);
+            HR.autoMoving(0, 0,  0);
+            HR.autoMoving(0, -.25, 4);
+            HR.autoMoving(0, 0, 0);
         }
     }
 }
