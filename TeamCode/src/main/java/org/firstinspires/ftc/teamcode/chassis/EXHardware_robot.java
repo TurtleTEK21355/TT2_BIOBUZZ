@@ -28,8 +28,8 @@ public class EXHardware_robot {
     private CRServo aggrovatorRight = null;
     private Servo ramp = null;
     private ElapsedTime runtime = new ElapsedTime();
-    public int LAUNCHER_TARGET_VELOCITY =1350;
-    public int LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY - 1320;
+    public int LAUNCHER_TARGET_VELOCITY =1100;
+    public int LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY - 1070;
     private boolean lastDpadUp = false;
     private boolean lastDpadDown = false;
     private LinearOpMode opMode = null;
@@ -71,59 +71,66 @@ public class EXHardware_robot {
         }
     }
     public void autoMoving(double drive, double strafe, double duration){
-        double basic_duration = duration;
-        if(duration <= 0){basic_duration =.05;}
+        if(duration <= 0){return;}
         runtime.reset();
-        while (runtime.seconds()<basic_duration && opMode.opModeIsActive()){
+        while (runtime.seconds()<duration && opMode.opModeIsActive()){
             driveTrain(-drive, strafe,0);
         }
+
     }
 
-    public void autoMoving2(double drive, double strafe, double duration){
-        if(duration <= 0){
-            return;
-        }
+    public void autoMnI(double drive, double strafe, double intake, double duration){
+        if(duration <= 0){return;}
 
         runtime.reset();
 
         while (runtime.seconds()<duration && opMode.opModeIsActive()){
             driveTrain(-drive, strafe,0);
+            leftIntakeServo.setPower(-intake);
+            rightIntakeServo.setPower(intake);
         }
-
         driveTrain(0, 0, 0);
     }
 
     public void autoTurning(double turnSpeed, double angle){
-        if(angle <= -180){
-            return;
-        }
-        if(angle >= 180){
-            return;
-        }
 
-        while (getYaw()<angle && opMode.opModeIsActive()){
-            driveTrain(-0,0,turnSpeed);
+        if(turnSpeed <= 0){return;}
+
+        if(angle <= -180){return;}
+
+        if(angle >= 180){return;}
+
+        telemary();
+
+        if(angle >= 0){
+            while (getYaw()<angle && opMode.opModeIsActive()){
+                driveTrain(0,0,-turnSpeed);
+                telemary();
+            }
+        } else {
+            while (getYaw()>angle && opMode.opModeIsActive()){
+                driveTrain(0,0,turnSpeed);
+                telemary();
+            }
         }
 
         driveTrain(0, 0, 0);
+        imu.resetYaw();
     }
 
     public void autoIntake (double intake, double duration){
-        double basic_duration = duration;
-        if(duration <= 0){basic_duration =.05;}
+        if(duration <= 0){return;}
         runtime.reset();
-        while (runtime.seconds()<basic_duration && opMode.opModeIsActive()) {
+        while (runtime.seconds()<duration && opMode.opModeIsActive()) {
             leftIntakeServo.setPower(-intake);
             rightIntakeServo.setPower(intake);
-            this.intake.setPower(intake);
         }
     }
 
     public void autoAgro (double agro, double duration){
-        double basic_duration = duration;
-        if(duration <= 0){basic_duration =.05;}
+        if(duration <= 0){return;}
         runtime.reset();
-        while (runtime.seconds()<basic_duration && opMode.opModeIsActive()) {
+        while (runtime.seconds()<duration && opMode.opModeIsActive()) {
         aggrovatorLeft.setPower(-agro);
         aggrovatorRight.setPower(-agro);
         }
@@ -132,10 +139,9 @@ public class EXHardware_robot {
     public void autoLauncher (boolean throttle ,boolean fire, int power, double duration){
         LAUNCHER_TARGET_VELOCITY = power;
         LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY -50;
-        double basic_duration = duration;
-        if(duration <= 0){basic_duration =.05;}
+        if(duration <= 0){return;}
         runtime.reset();
-        while (runtime.seconds()<basic_duration) {
+        while (runtime.seconds()<duration) {
             if (throttle && fire) {
                 launcher.setPower(LAUNCHER_TARGET_VELOCITY);
             } else if (throttle) {
@@ -147,13 +153,14 @@ public class EXHardware_robot {
     }
 
     public void autoLaunch (double duration ){
-        LAUNCHER_TARGET_VELOCITY = 1350;
-        LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY -50;
-        double basic_duration = duration;
-        if(duration <= 0){basic_duration =.05;}
+        /*
+        *LAUNCHER_TARGET_VELOCITY = 1350;
+        LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY -50;*/
+        if(duration <= 0){return;}
         runtime.reset();
-        while (runtime.seconds()<basic_duration) {
-            launcher.setPower(LAUNCHER_TARGET_VELOCITY);
+
+        while (runtime.seconds()<duration) {
+            launcher.setPower(1350);
             aggrovatorLeft.setPower(-1);
             aggrovatorRight.setPower(-1);
         }
@@ -167,6 +174,7 @@ public class EXHardware_robot {
         opMode.telemetry.addData("Status", "Initialized");
         opMode.telemetry.addData("launcher ticks", launcher.getCurrentPosition());
         opMode.telemetry.addData("launcher velocity", launcher.getVelocity());
+        opMode.telemetry.addData("objective velocity", LAUNCHER_TARGET_VELOCITY);
         opMode.telemetry.addData("launcher power", launcher.getPower());
         opMode.telemetry.addData("Motors", "left (%.2f), right (%.2f)", frontLeftMotor.getPower(), frontRightMotor.getPower());
         opMode.telemetry.addData("Status", "Run Time: " + runtime.toString());
@@ -179,8 +187,7 @@ public class EXHardware_robot {
      * teleop code
      */
 
-    public void driveTrain(double drive, double strafe, double turn)
-    {
+    public void driveTrain(double drive, double strafe, double turn) {
         frontLeftMotor.setPower(drive - strafe - turn);
         backLeftMotor.setPower(drive + strafe - turn);
         frontRightMotor.setPower(drive + strafe + turn);
@@ -198,7 +205,23 @@ public class EXHardware_robot {
         }
     }
 
-    public void velocityUpDate (boolean up, boolean down){
+    public void velocityUpDate(boolean up, boolean down){
+        if (up && !lastDpadUp){
+            LAUNCHER_TARGET_VELOCITY = LAUNCHER_TARGET_VELOCITY +50;
+            LAUNCHER_MIN_VELOCITY = LAUNCHER_MIN_VELOCITY +50;
+        }
+        lastDpadUp = up;
+
+        if (down && !lastDpadDown){
+            LAUNCHER_TARGET_VELOCITY = LAUNCHER_TARGET_VELOCITY -50;
+            LAUNCHER_MIN_VELOCITY = LAUNCHER_MIN_VELOCITY -50;
+        }
+        lastDpadDown = down;
+    }
+
+    public void velocityUpDate2 (boolean up, boolean down, boolean upX2, boolean downX2){
+
+
         if (up && !lastDpadUp){
             LAUNCHER_TARGET_VELOCITY = LAUNCHER_TARGET_VELOCITY +50;
             LAUNCHER_MIN_VELOCITY = LAUNCHER_MIN_VELOCITY +50;
@@ -211,15 +234,32 @@ public class EXHardware_robot {
         }
         lastDpadDown = down;
 
+        if (upX2 && !lastDpadUp){
+            LAUNCHER_TARGET_VELOCITY = LAUNCHER_TARGET_VELOCITY +100;
+            LAUNCHER_MIN_VELOCITY = LAUNCHER_MIN_VELOCITY +100;
+        }
+        lastDpadUp = upX2;
+
+        if (downX2 && !lastDpadDown){
+            LAUNCHER_TARGET_VELOCITY = LAUNCHER_TARGET_VELOCITY -100;
+            LAUNCHER_MIN_VELOCITY = LAUNCHER_MIN_VELOCITY -100;
+        }
+        lastDpadDown = downX2;
     }
 
-    //Launcher_B is a Launcher versin with the motor running at max all the time
-    public void launcherB (){
-
-
+    //LauncherB is a Launcher versin with the motor running at max all the time
+    public void launcherB (boolean back){
+        if (back) {
+            launcher.setPower(-0.3);
+        }else {
+            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+        }
     }
-
-    //Aggregators
+    public void setSpeed (boolean button, int speed){
+        if (button) {
+            LAUNCHER_TARGET_VELOCITY = speed;
+        }
+    }
     public void agro(boolean in, boolean out){
         if (in){
             aggrovatorLeft.setPower(-1);

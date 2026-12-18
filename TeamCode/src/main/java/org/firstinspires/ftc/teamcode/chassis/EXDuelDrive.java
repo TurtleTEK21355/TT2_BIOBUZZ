@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@TeleOp(name = "Basic: EXDuelDrive", group = "Linear OpMode")
+@TeleOp(name = "Basic: DuelDrive", group = "Linear OpMode")
 public class EXDuelDrive extends LinearOpMode {
     private ElapsedTime runtime = new ElapsedTime();
     EXHardware_robot X7 = null;
@@ -21,10 +21,13 @@ public class EXDuelDrive extends LinearOpMode {
 
             //opprator code, everything to run operations
             X7.velocityUpDate(gamepad2.dpad_up, gamepad2.dpad_down);
-            X7.launcherA(gamepad2.right_bumper, gamepad2.a);
+            X7.launcherB(gamepad2.a);
             X7.agro(gamepad2.left_bumper, gamepad2.b);
             X7.intake(gamepad2.right_trigger, gamepad2.left_trigger);
+            X7.setSpeed(gamepad2.y, 1100);
+            X7.setSpeed(gamepad2.x, 1150);
+            X7.setSpeed(gamepad2.a, 1200);
             X7.telemary();
-    }
+        }
     }
 }

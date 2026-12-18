@@ -5,19 +5,23 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-@Autonomous(name="Basic: ShootShot", group="Linear OpMode")
+@Autonomous(name="AutoShoot", group="Linear OpMode")
 public class EXShoot extends LinearOpMode{
     EXHardware_robot AS = null;
-    int x = 0;
     private ElapsedTime runtime = new ElapsedTime();
     public void runOpMode(){
         AS = new EXHardware_robot(this);
         waitForStart();
         runtime.reset();
 
-        AS.autoAgro(.5, 2);
-        AS.autoLauncher(true, false, 135, 2);
-        AS.autoLaunch(2);
+        AS.autoMnI(.5,0,1,2);
+        AS.autoMoving(.5,0,2);
+        AS.autoTurning(.3, 90);
+        AS.autoLaunch(12);
+        AS.autoMoving(0,0,2);
+        AS.autoMoving(0,0,2);
+        AS.autoTurning(.3,-90);
         AS.autoMoving(0,0,0);
+
     }
 }

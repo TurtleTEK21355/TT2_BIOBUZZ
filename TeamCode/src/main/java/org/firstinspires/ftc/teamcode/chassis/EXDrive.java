@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.chassis;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
-@TeleOp(name="Basic: EXSoloDrive", group="Linear OpMode")
+@TeleOp(name="Basic: SoloDrive", group="Linear OpMode")
 public class EXDrive extends LinearOpMode {
     private ElapsedTime runtime = new ElapsedTime();
     EXHardware_robot X7 = null;
@@ -17,9 +17,12 @@ public class EXDrive extends LinearOpMode {
 
             //opprator code, everything to run operations
             X7.velocityUpDate(gamepad1.dpad_up, gamepad1.dpad_down);
-            X7.launcherA(gamepad1.right_bumper,gamepad1.a);
+            X7.launcherB(gamepad1.a);
             X7.agro(gamepad1.left_bumper, gamepad1.b);
             X7.intake(gamepad1.right_trigger, gamepad1.left_trigger);
+            X7.setSpeed(gamepad1.y, 1100);
+            X7.setSpeed(gamepad1.x, 1150);
+            X7.setSpeed(gamepad1.a, 1200);
             X7.telemary();
         }
     }
