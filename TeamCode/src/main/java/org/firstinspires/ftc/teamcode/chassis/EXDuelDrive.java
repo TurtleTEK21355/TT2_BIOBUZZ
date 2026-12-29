@@ -21,12 +21,13 @@ public class EXDuelDrive extends LinearOpMode {
 
             //opprator code, everything to run operations
             X7.velocityUpDate(gamepad2.dpad_up, gamepad2.dpad_down);
-            X7.launcherB(gamepad2.a);
+            X7.launcherB(gamepad2.right_bumper);
             X7.agro(gamepad2.left_bumper, gamepad2.b);
             X7.intake(gamepad2.right_trigger, gamepad2.left_trigger);
-            X7.setSpeed(gamepad2.y, 1100);
-            X7.setSpeed(gamepad2.x, 1150);
-            X7.setSpeed(gamepad2.a, 1200);
+            X7.intake(gamepad1.right_trigger, gamepad1.left_trigger);
+            X7.setSpeed(gamepad2.y, 1169);
+            X7.setSpeed(gamepad2.x, 1175);
+            X7.setSpeed(gamepad2.a, 1225);
             X7.telemary();
         }
     }

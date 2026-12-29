@@ -29,7 +29,7 @@ public class EXHardware_robot {
     private Servo ramp = null;
     private ElapsedTime runtime = new ElapsedTime();
     public int LAUNCHER_TARGET_VELOCITY =1100;
-    public int LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY - 1070;
+    public int LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY - 25;
     private boolean lastDpadUp = false;
     private boolean lastDpadDown = false;
     private LinearOpMode opMode = null;
@@ -86,8 +86,10 @@ public class EXHardware_robot {
 
         while (runtime.seconds()<duration && opMode.opModeIsActive()){
             driveTrain(-drive, strafe,0);
+
             leftIntakeServo.setPower(-intake);
             rightIntakeServo.setPower(intake);
+            this.intake.setPower(intake);
         }
         driveTrain(0, 0, 0);
     }
@@ -99,7 +101,7 @@ public class EXHardware_robot {
         if(angle <= -180){return;}
 
         if(angle >= 180){return;}
-
+        imu.resetYaw();
         telemary();
 
         if(angle >= 0){
@@ -122,8 +124,10 @@ public class EXHardware_robot {
         if(duration <= 0){return;}
         runtime.reset();
         while (runtime.seconds()<duration && opMode.opModeIsActive()) {
+
             leftIntakeServo.setPower(-intake);
             rightIntakeServo.setPower(intake);
+            this.intake.setPower(intake);
         }
     }
 
@@ -153,16 +157,21 @@ public class EXHardware_robot {
     }
 
     public void autoLaunch (double duration ){
-        /*
-        *LAUNCHER_TARGET_VELOCITY = 1350;
-        LAUNCHER_MIN_VELOCITY = LAUNCHER_TARGET_VELOCITY -50;*/
         if(duration <= 0){return;}
         runtime.reset();
 
         while (runtime.seconds()<duration) {
-            launcher.setPower(1350);
-            aggrovatorLeft.setPower(-1);
-            aggrovatorRight.setPower(-1);
+
+            launcher.setVelocity(1155);
+
+
+
+            if(launcher.getVelocity() >= 1150){
+                aggrovatorLeft.setPower(-1);
+                aggrovatorRight.setPower(1);
+                intake.setPower(1);
+            }
+
         }
     }
 
