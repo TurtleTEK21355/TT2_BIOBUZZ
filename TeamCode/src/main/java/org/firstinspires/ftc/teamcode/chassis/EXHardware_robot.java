@@ -17,9 +17,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
 public class EXHardware_robot {
     public DcMotor frontLeftMotor = null;
-    private DcMotor backLeftMotor = null;
+    public DcMotor backLeftMotor = null;
     public DcMotor frontRightMotor = null;
-    private DcMotor backRightMotor = null;
+    public DcMotor backRightMotor = null;
     private DcMotor intake = null;
     public DcMotorEx launcher = null;
     private CRServo leftIntakeServo = null;
